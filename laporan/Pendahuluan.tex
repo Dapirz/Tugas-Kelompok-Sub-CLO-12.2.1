@@ -1,0 +1,30 @@
+\chapter{Pendahuluan}
+
+\section{Latar Belakang}
+Calon pembeli smartphone biasanya tahu apa yang ia butuhkan, misalnya ``HP untuk main game dengan budget 5 juta'', tetapi tidak tahu spesifikasi apa yang harus dicari. Ia juga jarang punya riwayat penilaian produk yang bisa dipakai \textit{collaborative filtering}, karena orang membeli HP baru hanya sekali dalam beberapa tahun.
+
+\textit{Knowledge-based recommender system} cocok untuk kasus seperti ini. Sistem tidak memerlukan rating dari pengguna lain. Sistem cukup bertanya tentang kebutuhan pengguna, lalu memakai pengetahuan yang sudah ditulis sebelumnya (dalam laporan ini berupa aturan IF-THEN) untuk menerjemahkan kebutuhan tersebut menjadi syarat spesifikasi \citep{burke2000knowledge, felfernig2008constraint}. Contohnya, kebutuhan ``gaming'' diterjemahkan menjadi ``chipset performa tinggi, RAM minimal 8 GB, dan layar minimal 120 Hz''.
+
+Pada tugas ini kelompok kami membuat aplikasi rekomendasi smartphone sederhana berbasis aturan. Aplikasi berjalan di terminal (tanpa GUI), memakai katalog 30 smartphone, dan menampilkan alasan setiap rekomendasi.
+
+\section{Rumusan Masalah}
+\begin{enumerate}
+    \item Bagaimana merepresentasikan pengetahuan tentang kebutuhan pengguna dan spesifikasi smartphone dalam bentuk aturan IF-THEN?
+    \item Bagaimana mekanisme interaksi antara pengguna dan sistem untuk menghasilkan rekomendasi?
+    \item Bagaimana sistem menangani kondisi ketika tidak ada produk yang memenuhi semua syarat?
+\end{enumerate}
+
+\section{Tujuan}
+\begin{enumerate}
+    \item Membuat basis pengetahuan berupa 13 aturan IF-THEN untuk domain smartphone.
+    \item Membuat aplikasi rekomendasi berbasis tanya-jawab yang memakai basis pengetahuan tersebut.
+    \item Menampilkan rekomendasi beserta penjelasan aturan yang terpenuhi dan tidak terpenuhi.
+\end{enumerate}
+
+\section{Batasan}
+\begin{enumerate}
+    \item Domain produk adalah smartphone. Katalog berisi 30 produk dari 8 merek yang disusun manual oleh kelompok.
+    \item Harga di katalog adalah perkiraan harga pasar Indonesia saat laporan ditulis dan dapat berbeda dengan harga sebenarnya. Spesifikasi diambil untuk satu varian per model.
+    \item Aplikasi berbasis teks (\textit{command line}) dan ditulis dengan Python tanpa pustaka tambahan.
+    \item Pengetahuan yang dipakai hanya aturan IF-THEN. Ontology dan \textit{knowledge graph} tidak digunakan.
+\end{enumerate}

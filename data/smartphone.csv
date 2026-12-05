@@ -1,0 +1,31 @@
+id,merek,model,harga_juta,ram_gb,storage_gb,kamera_mp,baterai_mah,refresh_hz,chipset,performa,nfc,jaringan_5g
+1,Samsung,Galaxy A06,1.6,4,128,50,5000,60,Helio G85,rendah,tidak,tidak
+2,Samsung,Galaxy A16 5G,3.6,8,256,50,5000,90,Exynos 1330,sedang,ya,ya
+3,Samsung,Galaxy A26 5G,4.3,8,256,50,5000,120,Exynos 1380,sedang,ya,ya
+4,Samsung,Galaxy A36 5G,5.9,8,256,50,5000,120,Snapdragon 6 Gen 3,sedang,ya,ya
+5,Samsung,Galaxy A56 5G,6.9,8,256,50,5000,120,Exynos 1580,sedang,ya,ya
+6,Samsung,Galaxy S24 FE,9.0,8,256,50,4700,120,Exynos 2400e,tinggi,ya,ya
+7,Samsung,Galaxy S25,15.0,12,256,50,4000,120,Snapdragon 8 Elite,tinggi,ya,ya
+8,Xiaomi,Redmi 14C,1.5,4,128,50,5160,90,Helio G81 Ultra,rendah,tidak,tidak
+9,Xiaomi,Redmi Note 14,2.9,8,256,108,5500,120,Helio G99 Ultra,sedang,ya,tidak
+10,Xiaomi,Redmi Note 14 Pro 5G,4.5,8,256,200,5110,120,Dimensity 7300 Ultra,sedang,ya,ya
+11,Xiaomi,POCO X7 Pro,5.5,12,512,50,6000,120,Dimensity 8400 Ultra,tinggi,ya,ya
+12,Xiaomi,POCO F7,6.3,12,512,50,7550,120,Snapdragon 8s Gen 4,tinggi,ya,ya
+13,Xiaomi,Xiaomi 14T,7.0,12,512,50,5000,144,Dimensity 8300 Ultra,tinggi,ya,ya
+14,Infinix,Hot 50,1.9,8,256,50,5000,120,Helio G100,sedang,ya,tidak
+15,Infinix,Note 40,2.8,8,256,108,5000,120,Helio G99 Ultimate,sedang,ya,tidak
+16,Infinix,GT 20 Pro,4.0,12,256,108,5000,144,Dimensity 8200 Ultimate,tinggi,ya,ya
+17,Realme,Note 60,1.5,4,128,32,5000,90,Unisoc T612,rendah,tidak,tidak
+18,Realme,C75,2.6,8,256,50,6000,90,Helio G92 Max,sedang,ya,tidak
+19,Oppo,A3x,1.8,4,128,8,5100,90,Snapdragon 6s Gen 1,rendah,tidak,tidak
+20,Oppo,Reno13 F,4.5,8,256,50,5800,120,Helio G100,sedang,ya,tidak
+21,Oppo,Reno13 5G,7.0,12,256,50,5600,120,Dimensity 8350,tinggi,ya,ya
+22,Oppo,Find X8,13.9,12,256,50,5630,120,Dimensity 9400,tinggi,ya,ya
+23,Vivo,Y29,2.2,6,128,50,6500,90,Snapdragon 685,rendah,tidak,tidak
+24,Vivo,V40 5G,6.5,12,256,50,5500,120,Snapdragon 7 Gen 3,sedang,ya,ya
+25,Vivo,X200,13.0,12,256,50,5800,120,Dimensity 9400,tinggi,ya,ya
+26,Apple,iPhone 13,9.5,4,128,12,3240,60,A15 Bionic,tinggi,ya,ya
+27,Apple,iPhone 15,13.0,6,128,48,3349,60,A16 Bionic,tinggi,ya,ya
+28,Apple,iPhone 16,15.5,8,128,48,3561,60,A18,tinggi,ya,ya
+29,Tecno,Spark 30,1.9,8,256,64,5000,90,Helio G91,sedang,ya,tidak
+30,Tecno,Pova 6 Pro 5G,3.5,12,256,108,6000,120,Dimensity 6080,sedang,ya,ya

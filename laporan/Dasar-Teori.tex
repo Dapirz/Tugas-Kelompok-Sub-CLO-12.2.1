@@ -1,0 +1,23 @@
+\chapter{Dasar Teori}
+
+\section{Knowledge-Based Recommender System}
+\textit{Knowledge-based recommender system} memberi rekomendasi dengan memakai pengetahuan eksplisit tentang produk dan tentang cara produk memenuhi kebutuhan pengguna \citep{burke2000knowledge}. Pendekatan ini dipakai untuk produk yang jarang dibeli dan punya banyak atribut, seperti rumah, mobil, kamera, atau smartphone. Pada produk seperti itu data rating sedikit, sehingga \textit{collaborative filtering} sulit dipakai \citep{aggarwal2016recommender}.
+
+Aggarwal \citep{aggarwal2016recommender} dan Jannach dkk. \citep{jannach2010recommender} membagi pendekatan ini menjadi dua jenis:
+\begin{enumerate}
+    \item \textbf{Constraint-based}: pengguna memberi syarat (misalnya harga maksimal), lalu sistem memakai aturan untuk menyaring produk yang memenuhi syarat.
+    \item \textbf{Case-based}: pengguna memberi contoh produk yang ia sukai, lalu sistem mencari produk yang mirip dengan ukuran kemiripan.
+\end{enumerate}
+Aplikasi pada tugas ini termasuk jenis \textit{constraint-based}.
+
+\section{Representasi Pengetahuan dengan Aturan IF-THEN}
+Aturan (\textit{rule}) adalah pengetahuan yang ditulis dalam bentuk
+\begin{center}
+\texttt{IF} \textit{kondisi} \texttt{THEN} \textit{kesimpulan}.
+\end{center}
+Pada sistem rekomendasi \textit{constraint-based}, bagian \textit{kondisi} berisi jawaban pengguna dan bagian \textit{kesimpulan} berisi syarat yang harus dipenuhi produk \citep{felfernig2008constraint}. Contoh: \texttt{IF kebutuhan = baterai THEN baterai\_mah >= 5500}. Aturan seperti ini mudah dibaca, mudah ditambah, dan bisa langsung dipakai untuk menjelaskan mengapa suatu produk direkomendasikan.
+
+Cara aturan dijalankan disebut inferensi. Aplikasi ini memakai \textit{forward chaining} satu langkah: semua aturan yang kondisinya cocok dengan jawaban pengguna menjadi aktif, lalu kesimpulan dari aturan aktif dipakai untuk memeriksa setiap produk.
+
+\section{Relaksasi Syarat}
+Jika syarat pengguna terlalu ketat, bisa jadi tidak ada produk yang memenuhi semuanya. Kondisi ini disebut \textit{empty result}. Felfernig dan Burke \citep{felfernig2008constraint} menyebut salah satu cara menanganinya adalah relaksasi, yaitu melonggarkan sebagian syarat agar tetap ada produk yang bisa ditawarkan. Aplikasi ini memakai bentuk relaksasi sederhana: produk diurutkan berdasarkan jumlah syarat yang terpenuhi, dan syarat yang tidak terpenuhi ditampilkan ke pengguna.

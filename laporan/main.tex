@@ -1,0 +1,97 @@
+%% Laporan Tugas Kelompok Sistem Pemberi Rekomendasi (CAK4TBB3)
+%% Knowledge-Based Recommender System, Kelompok 3
+
+\documentclass[a4paper,12pt,oneside]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{sectsty}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{amsmath}
+\usepackage[bahasa]{babel}
+\usepackage{indentfirst}
+\usepackage[left=4cm,right=3cm,top=3cm,bottom=3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{float}
+\usepackage[compact]{titlesec}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, shapes.misc, arrows.meta, positioning}
+
+\graphicspath{{figures/}{./}}
+\setlength{\emergencystretch}{3em}
+
+\lstset{
+  language=Python, basicstyle=\ttfamily\footnotesize, breaklines=true,
+  frame=single, numbers=left, numberstyle=\tiny, showstringspaces=false,
+  keywordstyle=\color{blue!70!black}\bfseries, commentstyle=\color{green!40!black},
+  stringstyle=\color{red!60!black}, literate={≥}{{$\geq$}}1 {≤}{{$\leq$}}1
+}
+\renewcommand{\lstlistingname}{Kode}
+\renewcommand{\lstlistlistingname}{Daftar Kode}
+
+\newcommand{\bigsize}{\fontsize{16pt}{14pt}\selectfont}
+\chapterfont{\centering\bigsize\bfseries}
+\sectionfont{\large\bfseries}
+\titleformat{\chapter}[display]{\centering\bigsize\bfseries}{BAB \thechapter}{0.3em}{}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand\thesection{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\AtBeginDocument{\renewcommand{\thelstlisting}{\arabic{chapter}.\arabic{lstlisting}}}
+
+\addto{\captionsbahasa}{\renewcommand{\bibname}{Daftar Pustaka}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\cfoot{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+%%% Metadata
+\newcommand{\Judul}{SISTEM REKOMENDASI SMARTPHONE BERBASIS PENGETAHUAN (\textit{KNOWLEDGE-BASED}) MENGGUNAKAN ATURAN IF-THEN}
+\newcommand{\MataKuliah}{Sistem Pemberi Rekomendasi (CAK4TBB3)}
+\newcommand{\Kelas}{BS1IF-47-GAB02}
+\newcommand{\Dosen}{Prof. Dr. Z.K. Abdurahman Baizal, S.Si., M.Kom.}
+\newcommand{\SourceURL}{https://github.com/Dapirz/Tugas-Kelompok-Sub-CLO-12.2.1}
+\newcommand{\Tahun}{2026}
+
+\linespread{1.15}
+
+\begin{document}
+
+\pagenumbering{roman}
+\begin{titlepage}
+\input{Cover}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+\pagenumbering{arabic}
+\include{Pendahuluan}
+\include{Dasar-Teori}
+\include{Perancangan}
+\include{Implementasi}
+\include{Kesimpulan}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Daftar Pustaka}
+\bibliographystyle{plain}
+\bibliography{References}
+
+\include{Lampiran}
+
+\end{document}

@@ -1,0 +1,124 @@
+\chapter{Implementasi dan Hasil}
+
+\section{Struktur Program}
+Aplikasi ditulis dengan Python 3 dan hanya memakai pustaka bawaan (\texttt{csv}, \texttt{pathlib}, \texttt{sys}). Kode sumber tersedia di \url{\SourceURL}. Struktur berkasnya:
+\begin{itemize}
+    \item \texttt{data/smartphone.csv}: katalog 30 smartphone.
+    \item \texttt{knowledge\_base.py}: basis pengetahuan berisi aturan R1--R13.
+    \item \texttt{engine.py}: mesin inferensi untuk memuat katalog, mengaktifkan aturan, mengecek syarat, dan mengurutkan hasil.
+    \item \texttt{main.py}: antarmuka tanya-jawab di terminal.
+\end{itemize}
+Program dijalankan dengan perintah \texttt{python main.py}.
+
+\section{Basis Pengetahuan}
+Kode~\ref{kode:aturan} adalah potongan \texttt{knowledge\_base.py}. Setiap aturan adalah \textit{dictionary} dengan kunci \texttt{kondisi} (bagian IF, berupa fungsi atas jawaban pengguna) dan \texttt{maka} (bagian THEN, berupa syarat produk). Menambah aturan baru cukup dengan menambah satu \textit{dictionary} ke daftar \texttt{ATURAN}, tanpa mengubah mesin inferensi.
+
+\begin{lstlisting}[caption={Potongan aturan pada \texttt{knowledge\_base.py}}, label={kode:aturan}]
+ATURAN_BUDGET = {
+    "id": "R1",
+    "jika": "budget = B",
+    "maka": ("harga_juta", "<=", "budget"),
+    "teks": "Harga tidak melebihi budget",
+}
+
+ATURAN = [
+    {"id": "R2", "jika": "kebutuhan = gaming",
+     "kondisi": lambda j: j["kebutuhan"] == "gaming",
+     "maka": ("performa", ">=", "tinggi"), "teks": "Performa chipset tinggi"},
+    {"id": "R3", "jika": "kebutuhan = gaming",
+     "kondisi": lambda j: j["kebutuhan"] == "gaming",
+     "maka": ("ram_gb", ">=", 8), "teks": "RAM minimal 8 GB"},
+    # ... R4 sampai R13 ditulis dengan pola yang sama
+]
+\end{lstlisting}
+
+\section{Mesin Inferensi}
+Kode~\ref{kode:mesin} menunjukkan tiga fungsi utama di \texttt{engine.py}. Fungsi \texttt{aturan\_aktif} memilih aturan yang kondisinya cocok dengan jawaban. Fungsi \texttt{cek\_syarat} mengecek satu syarat pada satu HP; untuk atribut \texttt{performa}, nilai rendah, sedang, dan tinggi diubah dulu menjadi 1, 2, dan 3 agar bisa dibandingkan. Fungsi \texttt{rekomendasi} menerapkan R1, menghitung skor, lalu mengurutkan hasil.
+
+\begin{lstlisting}[caption={Fungsi inferensi pada \texttt{engine.py}}, label={kode:mesin}]
+def aturan_aktif(jawaban):
+    return [r for r in ATURAN if r["kondisi"](jawaban)]
+
+def cek_syarat(hp, syarat, jawaban):
+    atribut, operator, nilai = syarat
+    if isinstance(nilai, str) and nilai in jawaban:
+        nilai = jawaban[nilai]          # "budget" -> 5.0, "merek" -> "Samsung"
+    isi = hp[atribut]
+    if atribut == "performa":
+        isi, nilai = TINGKAT_PERFORMA[isi], TINGKAT_PERFORMA[nilai]
+    if operator == "<=":
+        return isi <= nilai
+    if operator == ">=":
+        return isi >= nilai
+    return str(isi).lower() == str(nilai).lower()
+
+def rekomendasi(jawaban, katalog, n=5):
+    aktif = aturan_aktif(jawaban)
+    hasil = []
+    for hp in katalog:
+        if not cek_syarat(hp, ATURAN_BUDGET["maka"], jawaban):
+            continue                    # R1: syarat keras
+        terpenuhi = [r for r in aktif if cek_syarat(hp, r["maka"], jawaban)]
+        gagal = [r for r in aktif if r not in terpenuhi]
+        hasil.append({"hp": hp, "skor": len(terpenuhi),
+                      "terpenuhi": terpenuhi, "gagal": gagal})
+    hasil.sort(key=lambda h: (h["skor"], h["hp"]["harga_juta"]), reverse=True)
+    return hasil[:n], aktif
+\end{lstlisting}
+
+\section{Hasil Pengujian}
+Aplikasi diuji dengan empat skenario. Gambar pada bagian ini adalah tangkapan layar keluaran program di terminal. Warna teks ditambahkan agar mudah dibaca: kuning untuk aturan aktif, hijau untuk syarat terpenuhi (\texttt{[v]}), dan merah untuk syarat tidak terpenuhi (\texttt{[x]}).
+
+\subsection{Skenario 1: Gaming dengan Budget Rp5 Juta}
+Pengguna memasukkan budget 5 juta, kebutuhan gaming, merek bebas, dan tidak mewajibkan NFC maupun 5G (Gambar~\ref{fig:ss1}). Aturan yang aktif adalah R1 sampai R4.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{ss1_input_gaming}
+\caption{Skenario 1: masukan pengguna dan aturan yang aktif}
+\label{fig:ss1}
+\end{figure}
+
+Hasilnya ada pada Gambar~\ref{fig:ss2}. Infinix GT 20 Pro (Rp4,0 jt) satu-satunya HP yang memenuhi ketiga syarat gaming. Empat HP berikutnya punya RAM 8 GB ke atas dan layar 120 Hz, tetapi chipset-nya kelas menengah sehingga R2 gagal. POCO X7 Pro yang performanya tinggi tidak muncul karena harganya Rp5,5 jt dan dibuang oleh R1.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{ss2_output_gaming}
+\caption{Skenario 1: hasil rekomendasi beserta penjelasan per aturan}
+\label{fig:ss2}
+\end{figure}
+
+\subsection{Skenario 2: Fotografi, Merek Samsung, Wajib NFC}
+Pengguna memasukkan budget 3 juta, kebutuhan fotografi, merek Samsung, dan wajib NFC. Satu-satunya Samsung di bawah Rp3 juta adalah Galaxy A06, yang memorinya hanya 128 GB dan tidak punya NFC, sehingga skornya hanya 2 dari 4. Karena tidak ada HP yang memenuhi keempat syarat, sistem menampilkan pesan relaksasi. HP teratas adalah Xiaomi Redmi Note 14 dan Infinix Note 40 dengan skor 3/4; keduanya memenuhi syarat kamera, memori, dan NFC, tetapi bukan Samsung (Gambar~\ref{fig:ss3}). Pengguna jadi tahu bahwa ia perlu menaikkan budget atau melepas pilihan merek.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{ss3_relaksasi}
+\caption{Skenario 2: relaksasi ketika tidak ada HP yang memenuhi semua syarat}
+\label{fig:ss3}
+\end{figure}
+
+\subsection{Skenario 3: Baterai Awet dan Wajib 5G}
+Dengan budget 4 juta, kebutuhan baterai awet, dan wajib 5G, aturan yang aktif adalah R1, R7, dan R13. Tecno Pova 6 Pro 5G (6000 mAh, Rp3,5 jt) memenuhi kedua syarat lunak. HP lain di bawah Rp4 juta yang mendukung 5G, seperti Infinix GT 20 Pro, baterainya 5000 mAh sehingga gagal di R7 (Gambar~\ref{fig:ss4}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{ss4_baterai}
+\caption{Skenario 3: kebutuhan baterai awet dan wajib 5G}
+\label{fig:ss4}
+\end{figure}
+
+\subsection{Skenario 4: Masukan Tidak Valid dan Budget Terlalu Kecil}
+Skenario ini menguji penanganan kesalahan. Pengguna mengetik ``satu'' sebagai budget, pilihan kebutuhan 9, dan merek Nokia yang tidak ada di katalog. Untuk setiap kesalahan sistem memberi pesan lalu mengulang pertanyaan. Budget akhirnya diisi 1 juta, padahal HP termurah di katalog Rp1,5 jt, sehingga semua HP dibuang oleh R1. Sistem lalu memberi tahu HP termurah yang tersedia (Gambar~\ref{fig:ss5}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{ss5_budget_kecil}
+\caption{Skenario 4: masukan tidak valid dan budget di bawah harga HP termurah}
+\label{fig:ss5}
+\end{figure}
+
+\section{Pembahasan}
+Keempat skenario menunjukkan bahwa aturan IF-THEN cukup untuk membuat rekomendasi yang bisa dijelaskan. Setiap HP yang muncul disertai daftar aturan yang terpenuhi dan yang tidak, sehingga pengguna bisa melihat alasan urutannya. Pada skenario 2, misalnya, pengguna tahu persis bahwa HP teratas gagal hanya di syarat merek.
+
+Sistem ini punya beberapa kekurangan. Semua aturan lunak berbobot sama, padahal bagi pengguna tertentu NFC mungkin lebih penting daripada merek. Ambang seperti 5500 mAh atau 120 Hz kami tentukan sendiri, bukan dari pakar. Data harga juga harus diperbarui manual karena harga HP cepat berubah. Untuk pengembangan, bobot aturan bisa ditanyakan ke pengguna, atau sistem bisa ditambah fitur \textit{critiquing} seperti ``tampilkan yang lebih murah'' setelah hasil keluar.
