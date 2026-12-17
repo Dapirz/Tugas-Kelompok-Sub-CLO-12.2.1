@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rekomendasi Smartphone Berbasis Pengetahuan · Kelompok 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   TEMA: LABEL SPESIFIKASI
+   Latar karton gelap + kartu putih seperti stiker spesifikasi
+   di belakang kardus HP. Ganti warna di sini.
+   =========================================== */
+:root{
+  --stage-bg:#0e0f10;
+  --slide-bg:#1c1d1f;
+  --label:#f4f3ef;
+  --label-2:#e7e5de;
+  --ink:#131313;
+  --orange:#ff5a1f;
+  --muted:#8b8c88;
+  --light:#efeee9;
+  --rule:#cfcdc6;
+  --font-display:'Barlow Condensed',sans-serif;
+  --font-body:'IBM Plex Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   FIXED 16:9 STAGE (viewport-base.css, lengkap)
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@page{size:1920px 1080px;margin:0}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls,.progress,.edit-hotzone,.edit-toggle{display:none!important}
+  .reveal{opacity:1!important;transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+
+/* ===========================================
+   DASAR SLIDE: tekstur karton + chrome
+   =========================================== */
+.slide{color:var(--light);font-family:var(--font-body)}
+.slide::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 6px);pointer-events:none}
+.chrome{position:absolute;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;font:500 20px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chrome.top{top:48px}
+.chrome.bot{bottom:40px}
+.who{display:flex;align-items:center;gap:14px;color:var(--light)}
+.who::before{content:"";width:14px;height:14px;background:var(--orange)}
+.pg b{color:var(--light);font-weight:600}
+
+/* ===========================================
+   TIPOGRAFI
+   =========================================== */
+.kick{position:absolute;left:96px;top:130px;font:600 22px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.h{position:absolute;left:96px;top:168px;width:1728px;font:800 92px/0.92 var(--font-display);text-transform:uppercase;letter-spacing:-.005em;color:var(--light)}
+.h span{color:var(--orange)}
+.p{font:400 27px/1.55 var(--font-body);color:#c9c8c3}
+.p strong{color:var(--light);font-weight:600}
+.mono-s{font:500 20px var(--font-body);letter-spacing:.08em;text-transform:uppercase}
+
+/* ===========================================
+   KARTU LABEL
+   =========================================== */
+.card{position:absolute;background:var(--label);color:var(--ink);padding:36px 44px}
+.card .lh{display:flex;justify-content:space-between;font:600 19px var(--font-body);letter-spacing:.08em;text-transform:uppercase;border-bottom:4px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+.rows{width:100%;border-collapse:collapse;font:500 25px var(--font-body)}
+.rows td{padding:12px 0;border-top:1.5px solid var(--rule);vertical-align:top}
+.rows tr:first-child td{border-top:0}
+.rows td.r{text-align:right;font-weight:600}
+.rows td.o{color:var(--orange);font-weight:600}
+.tag{display:inline-block;font:700 20px var(--font-body);letter-spacing:.06em;padding:4px 10px;border:2.5px solid var(--orange);color:var(--orange);text-transform:uppercase}
+.tag.fill{background:var(--orange);color:#fff}
+.stamp{position:absolute;border:3px solid var(--orange);color:var(--orange);font:800 40px/1 var(--font-display);text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-4deg);padding:14px 26px}
+.barcode{height:70px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 14px,transparent 14px 16px)}
+
+/* gambar screenshot terminal */
+.shot{position:absolute;display:block;box-shadow:0 0 0 10px var(--label)}
+.cap{position:absolute;font:500 20px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* ===========================================
+   ANIMASI: muncul bertahap saat slide aktif
+   =========================================== */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.2s}.d3{transition-delay:.32s}.d4{transition-delay:.44s}.d5{transition-delay:.56s}
+
+/* ===========================================
+   SLIDE 1 & 16: JUDUL DAN PENUTUP
+   =========================================== */
+.t-label{left:120px;top:110px;width:1060px;height:860px;padding:44px 52px}
+.t-title{font:800 112px/0.9 var(--font-display);text-transform:uppercase;margin:26px 0}
+.t-title span{color:var(--orange)}
+.t-side{position:absolute;left:1260px;top:110px;width:560px;height:860px;display:flex;flex-direction:column;justify-content:space-between}
+.big-k{font:700 300px/0.8 var(--font-display);color:transparent;-webkit-text-stroke:2px #5a5b58}
+.big-k b{color:var(--orange);-webkit-text-stroke:0;font-weight:700}
+.team{font:400 23px/1.75 var(--font-body);color:var(--muted)}
+.team strong{color:var(--light);font-weight:600}
+
+/* ===========================================
+   SLIDE 3: ALUR EMPAT TAHAP
+   =========================================== */
+.flow{position:absolute;left:96px;right:96px;top:420px;display:grid;grid-template-columns:repeat(4,1fr);gap:56px}
+.flow .card{position:relative;height:430px;display:flex;flex-direction:column}
+.flow .n{font:800 84px/1 var(--font-display);color:var(--orange)}
+.flow h3{font:800 44px/1 var(--font-display);text-transform:uppercase;margin:14px 0 18px}
+.flow p{font:400 23px/1.5 var(--font-body);color:#3b3b39}
+.flow .card:not(:last-child)::after{content:"→";position:absolute;right:-50px;top:170px;font:800 54px var(--font-display);color:var(--orange)}
+
+/* ===========================================
+   SLIDE 4: BATANG JUMLAH PER MEREK
+   =========================================== */
+.bars{display:grid;grid-template-columns:150px 1fr 40px;row-gap:30px;column-gap:20px;align-items:center;font:500 25px var(--font-body)}
+.bars i{display:block;height:40px;background:var(--ink)}
+.bars i.hi{background:var(--orange)}
+.bars b{font-weight:600;text-align:right}
+
+/* ===========================================
+   SLIDE 6: ANATOMI ATURAN
+   =========================================== */
+.rule-big{display:grid;grid-template-columns:200px 1fr;row-gap:6px;align-items:baseline;font:800 96px/1.05 var(--font-display);text-transform:uppercase;white-space:nowrap}
+.rule-big .kw{color:var(--orange)}
+.rule-big .code{font:600 60px var(--font-body);text-transform:none}
+.annot{display:grid;grid-template-columns:560px 1fr;margin-top:30px;border-top:1.5px solid var(--rule)}
+.annot div{padding:18px 0;font:400 24px/1.5 var(--font-body);color:#3b3b39}
+.annot strong{display:block;font:600 19px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+
+/* ===========================================
+   SLIDE 7: TABEL 13 ATURAN
+   =========================================== */
+.rt{width:100%;border-collapse:collapse;font:500 24px var(--font-body)}
+.rt td{padding:11px 12px 11px 0;border-top:1.5px solid var(--rule);white-space:nowrap}
+.rt tr:first-child td{border-top:0}
+.rt td.id{font-weight:600;width:76px}
+.rt tr.hard td{color:var(--orange);font-weight:600}
+
+/* ===========================================
+   SLIDE 10: LANGKAH INFERENSI
+   =========================================== */
+.steps{position:absolute;left:96px;right:96px;top:400px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.step{border-top:6px solid var(--light);padding-top:24px}
+.step.hi{border-color:var(--orange)}
+.step .n{font:600 22px var(--font-body);color:var(--muted);letter-spacing:.1em}
+.step h3{font:800 52px/0.95 var(--font-display);text-transform:uppercase;margin:14px 0 20px;color:var(--light)}
+.step p{font:400 24px/1.5 var(--font-body);color:#c9c8c3}
+
+/* ===========================================
+   SLIDE 11: SKOR
+   =========================================== */
+.formula{font:600 40px/1.2 var(--font-body);margin:14px 0 30px;white-space:nowrap}
+.formula sub{font-size:28px}
+.formula .o{color:var(--orange)}
+
+/* ===========================================
+   SLIDE 12–14: DEMO, CATATAN DI SAMPING
+   =========================================== */
+.notes{position:absolute;display:flex;flex-direction:column;gap:22px}
+.note{border-left:6px solid var(--orange);padding:4px 0 4px 22px;font:400 25px/1.5 var(--font-body);color:#c9c8c3}
+.note strong{color:var(--light);font-weight:600}
+.note.dim{border-color:#4a4b48}
+
+/* ===========================================
+   KONTROL: progress bar + tombol edit
+   =========================================== */
+.progress{position:fixed;left:0;bottom:0;height:4px;background:var(--orange);z-index:1000;transition:width .4s var(--ease)}
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s;background:var(--label);color:var(--ink);border:0;font:600 14px var(--font-body);padding:10px 14px;cursor:pointer}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+.edit-toggle.active{background:var(--orange);color:#fff}
+[contenteditable="true"]{outline:2px dashed rgba(255,90,31,.6);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- === SLIDE 1: JUDUL (Daffa) === -->
+<section class="slide" data-who="Daffa">
+  <div class="card t-label reveal d1">
+    <div class="lh"><span>Knowledge-Based RecSys</span><span>Sub-CLO 12.2.1</span></div>
+    <h1 class="t-title">Rekomendasi smartphone <span>berbasis pengetahuan</span></h1>
+    <table class="rows">
+      <tr><td>Katalog</td><td class="r">30 unit / 8 merek</td></tr>
+      <tr><td>Basis pengetahuan</td><td class="r">13 aturan IF-THEN</td></tr>
+      <tr><td>Syarat keras</td><td class="r">harga ≤ budget</td></tr>
+    </table>
+    <div class="barcode" style="position:absolute;left:52px;bottom:52px;width:420px"></div>
+    <div style="position:absolute;left:52px;bottom:22px;font:500 18px var(--font-body);letter-spacing:.3em">KBRS 2026 0003</div>
+    <div class="stamp reveal d3" style="right:60px;bottom:44px">Lolos<br>R1–R13</div>
+  </div>
+  <div class="t-side reveal d2">
+    <div class="big-k">K<b>3</b></div>
+    <div class="team" style="font-size:22px;line-height:1.9;color:#c9c8c3"><strong>Kelompok 3</strong><br>Daffa Irsandy Putra · 103012300338<br>Alvito Buana · 103012300232<br>Zweta Lathifah Kus Aliyyah · 103012300107<br>Muhammad Ragil · 103012300015<br>Laili Faisa Dwi Cahyarini · 103012300431</div>
+  </div>
+</section>
+
+<!-- === SLIDE 2: MASALAH (Daffa) === -->
+<section class="slide" data-who="Daffa">
+  <div class="kick reveal d1">Latar belakang</div>
+  <h2 class="h reveal d1" style="width:1000px">Pembeli tahu <span>kebutuhannya</span>, bukan spesifikasinya</h2>
+  <p class="p reveal d3" style="position:absolute;left:96px;top:520px;width:960px">Rating juga jarang ada. Orang membeli HP baru sekali dalam beberapa tahun, jadi <strong>collaborative filtering</strong> kekurangan data untuk belajar.</p>
+  <div class="card reveal d2" style="left:1200px;top:168px;width:624px;height:600px">
+    <div class="lh"><span>Permintaan pengguna</span><span>?</span></div>
+    <p style="font:800 76px/0.98 var(--font-display);text-transform:uppercase;margin:24px 0 34px">“HP buat main game, budget 5 juta.”</p>
+    <table class="rows">
+      <tr><td>Chipset apa?</td><td class="r o">?</td></tr>
+      <tr><td>RAM berapa?</td><td class="r o">?</td></tr>
+      <tr><td>Layar berapa Hz?</td><td class="r o">?</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- === SLIDE 3: PENDEKATAN (Daffa) === -->
+<section class="slide" data-who="Daffa">
+  <div class="kick reveal d1">Pendekatan</div>
+  <h2 class="h reveal d1">Knowledge-based, jenis <span>constraint-based</span></h2>
+  <p class="p reveal d2" style="position:absolute;left:96px;top:290px;width:1500px">Sistem tidak butuh rating pengguna lain. Pengetahuan ditulis manual oleh kelompok.</p>
+  <div class="flow">
+    <div class="card reveal d2"><div class="n">01</div><h3>Jawaban pengguna</h3><p>Budget, kebutuhan utama, merek, NFC, 5G.</p></div>
+    <div class="card reveal d3"><div class="n">02</div><h3>Aturan IF-THEN</h3><p>13 aturan mencocokkan jawaban.</p></div>
+    <div class="card reveal d4"><div class="n">03</div><h3>Syarat produk</h3><p>Contoh: RAM ≥ 8 GB, layar ≥ 120 Hz.</p></div>
+    <div class="card reveal d5"><div class="n">04</div><h3>Katalog disaring</h3><p>HP diberi skor, 5 teratas ditampilkan.</p></div>
+  </div>
+</section>
+
+<!-- === SLIDE 4: DATA (Alvito) === -->
+<section class="slide" data-who="Alvito">
+  <div class="kick reveal d1">Domain produk</div>
+  <h2 class="h reveal d1" style="width:900px">30 smartphone, <span>8 merek</span></h2>
+  <div class="reveal d2" style="position:absolute;left:96px;top:430px;width:820px">
+    <div class="mono-s" style="color:var(--muted)">Rentang harga</div>
+    <div style="font:800 150px/1 var(--font-display);margin:12px 0 30px">Rp1,5–15,5<span style="color:var(--orange)"> jt</span></div>
+    <p class="p">Harga perkiraan pasar Indonesia, satu varian per model. Disimpan di <strong>data/smartphone.csv</strong>.</p>
+  </div>
+  <div class="card reveal d3" style="left:1040px;top:168px;width:784px;height:720px">
+    <div class="lh"><span>Jumlah per merek</span><span>Unit</span></div>
+    <div class="bars" style="margin-top:28px">
+      <span>Samsung</span><i class="hi" style="width:100%"></i><b>7</b>
+      <span>Xiaomi</span><i style="width:85.7%"></i><b>6</b>
+      <span>Oppo</span><i style="width:57.1%"></i><b>4</b>
+      <span>Infinix</span><i style="width:42.9%"></i><b>3</b>
+      <span>Vivo</span><i style="width:42.9%"></i><b>3</b>
+      <span>Apple</span><i style="width:42.9%"></i><b>3</b>
+      <span>Realme</span><i style="width:28.6%"></i><b>2</b>
+      <span>Tecno</span><i style="width:28.6%"></i><b>2</b>
+    </div>
+  </div>
+</section>
+
+<!-- === SLIDE 5: ATRIBUT (Alvito) === -->
+<section class="slide" data-who="Alvito">
+  <div class="kick reveal d1">Atribut produk</div>
+  <h2 class="h reveal d1" style="width:900px">Setiap HP dicatat seperti <span>label spesifikasi</span></h2>
+  <div class="reveal d3" style="position:absolute;left:96px;top:560px;width:820px">
+    <div class="mono-s" style="color:var(--orange);margin-bottom:18px">Kolom performa diisi kelompok</div>
+    <table class="rows" style="color:var(--light);font-size:23px">
+      <tr><td style="border-color:#3a3b38;width:150px"><b>Tinggi</b></td><td style="border-color:#3a3b38;color:#c9c8c3">Snapdragon 8, Dimensity 8000–9000, Apple A15+</td></tr>
+      <tr><td style="border-color:#3a3b38"><b>Sedang</b></td><td style="border-color:#3a3b38;color:#c9c8c3">Helio G99, Exynos 1380, Snapdragon 7 Gen 3</td></tr>
+      <tr><td style="border-color:#3a3b38"><b>Rendah</b></td><td style="border-color:#3a3b38;color:#c9c8c3">Helio G85, Snapdragon 685</td></tr>
+    </table>
+  </div>
+  <div class="card reveal d2" style="left:1040px;top:168px;width:784px;height:700px">
+    <div class="lh"><span>Infinix GT 20 Pro</span><span>ID 16</span></div>
+    <table class="rows" style="font-size:26px">
+      <tr><td>harga_juta</td><td class="r">4,0</td></tr>
+      <tr><td>ram_gb / storage_gb</td><td class="r">12 / 256</td></tr>
+      <tr><td>kamera_mp</td><td class="r">108</td></tr>
+      <tr><td>baterai_mah</td><td class="r">5000</td></tr>
+      <tr><td>refresh_hz</td><td class="r">144</td></tr>
+      <tr><td>chipset</td><td class="r">Dimensity 8200 Ultimate</td></tr>
+      <tr><td>performa</td><td class="r o">tinggi</td></tr>
+      <tr><td>nfc / jaringan_5g</td><td class="r">ya / ya</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- === SLIDE 6: ANATOMI ATURAN (Zweta) === -->
+<section class="slide" data-who="Zweta">
+  <div class="kick reveal d1">Representasi pengetahuan</div>
+  <h2 class="h reveal d1">Pengetahuan disimpan sebagai <span>aturan IF-THEN</span></h2>
+  <div class="card reveal d2" style="left:96px;top:300px;width:1728px;height:500px;padding:40px 56px">
+    <div class="lh"><span>knowledge_base.py</span><span>Aturan R3</span></div>
+    <div class="rule-big" style="margin-top:24px"><span class="kw">IF</span><span>kebutuhan = gaming</span><span class="kw">THEN</span><span class="code">("ram_gb", "&gt;=", 8)</span></div>
+    <div class="annot">
+      <div><strong>Kondisi (IF)</strong>Diperiksa terhadap jawaban pengguna.</div>
+      <div><strong>Syarat (THEN)</strong>Tiga nilai: atribut, operator, nilai. Dicek ke setiap HP di katalog.</div>
+    </div>
+  </div>
+  <p class="p reveal d3" style="position:absolute;left:96px;top:850px;width:1500px;font-size:23px">Menambah aturan cukup dengan menambah satu baris. Mesin inferensi tidak perlu diubah.</p>
+</section>
+
+<!-- === SLIDE 7: 13 ATURAN (Zweta) === -->
+<section class="slide" data-who="Zweta">
+  <div class="kick reveal d1">Basis aturan</div>
+  <h2 class="h reveal d1">13 aturan: <span>1 keras</span>, 12 lunak</h2>
+  <div class="card reveal d2" style="left:96px;top:300px;width:1728px;height:640px;display:grid;grid-template-columns:1fr 1fr;column-gap:60px">
+    <table class="rt">
+      <tr class="hard"><td class="id">R1</td><td>budget = B</td><td>harga ≤ B</td></tr>
+      <tr><td class="id">R2</td><td>gaming</td><td>performa tinggi</td></tr>
+      <tr><td class="id">R3</td><td>gaming</td><td>RAM ≥ 8 GB</td></tr>
+      <tr><td class="id">R4</td><td>gaming</td><td>layar ≥ 120 Hz</td></tr>
+      <tr><td class="id">R5</td><td>fotografi</td><td>kamera ≥ 50 MP</td></tr>
+      <tr><td class="id">R6</td><td>fotografi</td><td>storage ≥ 256 GB</td></tr>
+      <tr><td class="id">R7</td><td>baterai</td><td>baterai ≥ 5500 mAh</td></tr>
+    </table>
+    <table class="rt">
+      <tr><td class="id">R8</td><td>kerja</td><td>RAM ≥ 8 GB</td></tr>
+      <tr><td class="id">R9</td><td>kerja</td><td>storage ≥ 256 GB</td></tr>
+      <tr><td class="id">R10</td><td>harian</td><td>RAM ≥ 4 GB</td></tr>
+      <tr><td class="id">R11</td><td>merek diisi</td><td>merek = pilihan</td></tr>
+      <tr><td class="id">R12</td><td>NFC wajib</td><td>NFC = ya</td></tr>
+      <tr><td class="id">R13</td><td>5G wajib</td><td>5G = ya</td></tr>
+    </table>
+  </div>
+  <div class="reveal d3" style="position:absolute;left:96px;top:968px;display:flex;gap:48px;font:400 23px var(--font-body);color:#c9c8c3">
+    <span><span class="tag fill">Keras</span>&nbsp; HP di atas budget langsung dibuang</span>
+    <span><span class="tag">Lunak</span>&nbsp; dipakai untuk menghitung skor</span>
+  </div>
+</section>
+
+<!-- === SLIDE 8: DIAGRAM HUBUNGAN (Zweta) === -->
+<section class="slide" data-who="Zweta">
+  <div class="kick reveal d1">Hubungan jawaban dan syarat</div>
+  <h2 class="h reveal d1">Satu jawaban bisa memicu <span>beberapa syarat</span></h2>
+  <div class="card reveal d2" style="left:96px;top:300px;width:1728px;height:700px;padding:30px 44px">
+    <svg id="ruleGraph" viewBox="0 0 1640 640" width="1640" height="640"></svg>
+  </div>
+</section>
+
+<!-- === SLIDE 9: INTERAKSI (Ragil) === -->
+<section class="slide" data-who="Ragil">
+  <div class="kick reveal d1">Mekanisme interaksi</div>
+  <h2 class="h reveal d1">Lima pertanyaan <span>di terminal</span></h2>
+  <div class="card reveal d2" style="left:96px;top:330px;width:880px;height:600px">
+    <div class="lh"><span>Pertanyaan</span><span>Jawaban</span></div>
+    <table class="rows" style="font-size:24px">
+      <tr><td>[1] Budget maksimal</td><td class="r">angka, juta Rp</td></tr>
+      <tr><td>[2] Kebutuhan utama</td><td class="r">pilih 1–5</td></tr>
+      <tr><td>[3] Merek favorit</td><td class="r">boleh kosong</td></tr>
+      <tr><td>[4] Wajib NFC?</td><td class="r">y / n</td></tr>
+      <tr><td>[5] Wajib 5G?</td><td class="r">y / n</td></tr>
+    </table>
+    <p style="font:400 22px/1.5 var(--font-body);color:#3b3b39;margin-top:20px">Jawaban tidak valid ditolak, lalu pertanyaan diulang.</p>
+  </div>
+  <img class="shot reveal d3" src="assets/ss1_input_gaming.png" alt="Tangkapan layar masukan pengguna" style="left:1050px;top:330px;height:600px">
+</section>
+
+<!-- === SLIDE 10: ALUR INFERENSI (Ragil) === -->
+<section class="slide" data-who="Ragil">
+  <div class="kick reveal d1">Mesin inferensi</div>
+  <h2 class="h reveal d1">Dari jawaban ke <span>5 HP teratas</span></h2>
+  <div class="steps">
+    <div class="step reveal d2"><div class="n">LANGKAH 1</div><h3>Aktifkan aturan</h3><p>Aturan yang kondisi IF-nya cocok dengan jawaban menjadi aktif.</p></div>
+    <div class="step hi reveal d3"><div class="n">LANGKAH 2 · R1</div><h3>Buang di atas budget</h3><p>Syarat keras. HP yang lebih mahal tidak pernah muncul.</p></div>
+    <div class="step reveal d4"><div class="n">LANGKAH 3</div><h3>Hitung skor</h3><p>Setiap HP diberi skor dari aturan lunak yang terpenuhi.</p></div>
+    <div class="step reveal d5"><div class="n">LANGKAH 4</div><h3>Urutkan dan jelaskan</h3><p>5 HP teratas tampil dengan tanda [v] dan [x] per aturan.</p></div>
+  </div>
+</section>
+
+<!-- === SLIDE 11: SKOR DAN RELAKSASI (Ragil) === -->
+<section class="slide" data-who="Ragil">
+  <div class="kick reveal d1">Skor dan relaksasi</div>
+  <h2 class="h reveal d1">Skor = jumlah <span>syarat lunak</span> yang terpenuhi</h2>
+  <div class="card reveal d2" style="left:96px;top:330px;width:840px;height:620px">
+    <div class="lh"><span>Pengurutan</span><span>engine.py</span></div>
+    <div class="formula">skor(p) = Σ<sub>r ∈ aktif</sub> <span class="o">[p memenuhi r]</span></div>
+    <table class="rows" style="font-size:24px">
+      <tr><td>Urutan pertama</td><td class="r">skor tertinggi</td></tr>
+      <tr><td>Jika skor sama</td><td class="r">harga lebih tinggi</td></tr>
+      <tr><td>Ditampilkan</td><td class="r">5 HP teratas</td></tr>
+    </table>
+  </div>
+  <div class="card reveal d3" style="left:984px;top:330px;width:840px;height:620px;background:var(--orange);color:#fff">
+    <div class="lh" style="border-color:#fff"><span>Relaksasi</span><span>Jika tidak ada yang lolos</span></div>
+    <p style="font:800 58px/1 var(--font-display);text-transform:uppercase;margin:26px 0 30px">Skor teratas &lt; jumlah aturan aktif</p>
+    <p style="font:400 25px/1.55 var(--font-body)">Artinya tidak ada HP yang memenuhi semua syarat. Sistem tetap menampilkan HP yang paling mendekati, lalu menandai syarat yang gagal dengan [x].</p>
+  </div>
+</section>
+
+<!-- === SLIDE 12: DEMO GAMING (Laili) === -->
+<section class="slide" data-who="Laili">
+  <div class="kick reveal d1">Demo 1</div>
+  <h2 class="h reveal d1" style="width:900px">Gaming, budget <span>Rp5 jt</span></h2>
+  <img class="shot reveal d2" src="assets/ss2_output_gaming.png" alt="Hasil rekomendasi skenario gaming" style="left:96px;top:330px;height:660px">
+  <div class="notes reveal d3" style="left:1080px;top:340px;width:744px">
+    <div class="note"><strong>Aturan aktif:</strong> R1 sampai R4.</div>
+    <div class="note"><strong>Infinix GT 20 Pro</strong> satu-satunya yang lolos 3/3.</div>
+    <div class="note">Empat HP berikutnya gagal di <strong>R2</strong>: chipset kelas menengah.</div>
+    <div class="note dim"><strong>POCO X7 Pro</strong> (Rp5,5 jt) tidak muncul karena dibuang R1.</div>
+  </div>
+</section>
+
+<!-- === SLIDE 13: DEMO RELAKSASI (Laili) === -->
+<section class="slide" data-who="Laili">
+  <div class="kick reveal d1">Demo 2</div>
+  <h2 class="h reveal d1">Fotografi, Samsung, <span>wajib NFC</span></h2>
+  <img class="shot reveal d2" src="assets/ss3_relaksasi.png" alt="Relaksasi ketika tidak ada HP yang lolos semua syarat" style="left:96px;top:290px;height:700px">
+  <div class="notes reveal d3" style="left:960px;top:340px;width:864px">
+    <div class="note"><strong>Budget Rp3 jt.</strong> Samsung di bawah itu hanya Galaxy A06, skornya 2/4.</div>
+    <div class="note">Tidak ada yang lolos 4/4, jadi <strong>pesan relaksasi</strong> muncul.</div>
+    <div class="note"><strong>Redmi Note 14</strong> dan <strong>Infinix Note 40</strong> skor 3/4, hanya gagal di merek.</div>
+    <div class="note dim">Pengguna tahu pilihannya: naikkan budget atau lepas syarat merek.</div>
+  </div>
+</section>
+
+<!-- === SLIDE 14: DEMO 3 DAN 4 (Laili) === -->
+<section class="slide" data-who="Laili">
+  <div class="kick reveal d1">Demo 3 dan 4</div>
+  <h2 class="h reveal d1">Baterai + 5G, lalu <span>input salah</span></h2>
+  <img class="shot reveal d2" src="assets/ss4_baterai.png" alt="Skenario baterai awet dan wajib 5G" style="left:96px;top:300px;height:600px">
+  <img class="shot reveal d3" src="assets/ss5_budget_kecil.png" alt="Skenario masukan tidak valid dan budget kecil" style="left:900px;top:300px;height:600px">
+  <div class="cap reveal d2" style="left:96px;top:935px;width:740px;color:var(--light)">Rp4 jt → Tecno Pova 6 Pro 5G lolos 2/2</div>
+  <div class="cap reveal d3" style="left:900px;top:935px;width:924px;color:var(--light)">Input salah diulang · Rp1 jt → tampilkan HP termurah</div>
+</section>
+
+<!-- === SLIDE 15: PEMBAHASAN (Laili) === -->
+<section class="slide" data-who="Laili">
+  <div class="kick reveal d1">Pembahasan</div>
+  <h2 class="h reveal d1">Mudah dijelaskan, tetapi <span>bobotnya rata</span></h2>
+  <div class="card reveal d2" style="left:96px;top:330px;width:840px;height:440px">
+    <div class="lh"><span>Berjalan baik</span><span>[v]</span></div>
+    <table class="rows" style="font-size:26px">
+      <tr><td>Alasan setiap rekomendasi terlihat lewat [v] dan [x]</td></tr>
+      <tr><td>Tidak butuh rating dari pengguna lain</td></tr>
+      <tr><td>Aturan baru cukup ditambah satu baris</td></tr>
+    </table>
+  </div>
+  <div class="card reveal d3" style="left:984px;top:330px;width:840px;height:440px">
+    <div class="lh"><span>Keterbatasan</span><span class="tag" style="padding:0 8px;font-size:17px">[x]</span></div>
+    <table class="rows" style="font-size:26px">
+      <tr><td>Semua aturan lunak berbobot sama</td></tr>
+      <tr><td>Ambang 5500 mAh dan 120 Hz ditentukan kelompok, bukan pakar</td></tr>
+      <tr><td>Harga harus diperbarui manual</td></tr>
+    </table>
+    <p style="font:400 22px/1.5 var(--font-body);color:#3b3b39;margin-top:22px"><b>Pengembangan:</b> bobot dari pengguna, atau critiquing seperti “tampilkan yang lebih murah”.</p>
+  </div>
+</section>
+
+<!-- === SLIDE 16: PENUTUP (Daffa) === -->
+<section class="slide" data-who="Daffa">
+  <div class="card t-label reveal d1">
+    <div class="lh"><span>Kesimpulan</span><span>Sub-CLO 12.2.1</span></div>
+    <h2 class="t-title" style="font-size:104px">Terima <span>kasih</span></h2>
+    <table class="rows" style="font-size:23px">
+      <tr><td>Representasi</td><td class="r">13 aturan IF-THEN</td></tr>
+      <tr><td>Interaksi</td><td class="r">5 pertanyaan → 5 HP + alasan</td></tr>
+      <tr><td>Relaksasi</td><td class="r">tampilkan yang paling mendekati</td></tr>
+      <tr><td>Kode sumber</td><td class="r" style="font-size:19px">github.com/Dapirz/Tugas-Kelompok-Sub-CLO-12.2.1</td></tr>
+    </table>
+    <div class="stamp reveal d3" style="right:60px;bottom:44px">Sesi<br>tanya jawab</div>
+  </div>
+  <div class="t-side reveal d2">
+    <div class="big-k">K<b>3</b></div>
+    <div class="team"><strong>Kelompok 3</strong><br>Sistem Pemberi Rekomendasi<br>CAK4TBB3 · BS1IF-47-GAB02<br>Telkom University</div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Mode edit (E)">EDIT</button>
+
+<script>
+/* ===========================================
+   CHROME OTOMATIS: nomor halaman + nama pembicara
+   =========================================== */
+(function addChrome(){
+  const slides=document.querySelectorAll('.slide');
+  slides.forEach((s,i)=>{
+    if(i===0) return; // slide judul sudah punya chrome sendiri
+    const top=document.createElement('div');
+    top.className='chrome top';
+    top.innerHTML='<span>Rekomendasi smartphone berbasis pengetahuan</span><span>Kelompok 3</span>';
+    const bot=document.createElement('div');
+    bot.className='chrome bot';
+    bot.innerHTML=`<span></span><span class="pg"><b>${String(i+1).padStart(2,'0')}</b> / ${slides.length}</span>`;
+    s.append(top,bot);
+  });
+})();
+
+/* ===========================================
+   DIAGRAM SLIDE 8: jawaban (kiri) → syarat (kanan)
+   =========================================== */
+(function drawGraph(){
+  const svg=document.getElementById('ruleGraph'); if(!svg) return;
+  const NS='http://www.w3.org/2000/svg';
+  const L=['Budget = B','Kebutuhan: gaming','Kebutuhan: fotografi','Kebutuhan: baterai','Kebutuhan: kerja','Kebutuhan: harian','Merek diisi','NFC wajib','5G wajib'];
+  const R=['harga ≤ B','performa = tinggi','RAM ≥ 8 GB','layar ≥ 120 Hz','kamera ≥ 50 MP','storage ≥ 256 GB','baterai ≥ 5500 mAh','RAM ≥ 4 GB','merek = pilihan','NFC = ya','5G = ya'];
+  const E=[['R1',0,0],['R2',1,1],['R3',1,2],['R4',1,3],['R5',2,4],['R6',2,5],['R7',3,6],['R8',4,2],['R9',4,5],['R10',5,7],['R11',6,8],['R12',7,9],['R13',8,10]];
+  const ly=i=>14+i*72, ry=i=>6+i*57.5, LW=360, RX=1220, RW=420, LH=48, RH=44;
+  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+  const lbl=[];
+  E.forEach(([id,a,b])=>{
+    const x1=LW,y1=ly(a)+LH/2,x2=RX,y2=ry(b)+RH/2, hot=a===1;
+    el('line',{x1,y1,x2:x2-8,y2,stroke:hot?'#ff5a1f':'#131313','stroke-width':hot?3:1.6});
+    el('polygon',{points:`${x2},${y2} ${x2-14},${y2-6} ${x2-14},${y2+6}`,fill:hot?'#ff5a1f':'#131313'});
+    const t=id==='R8'?0.72:id==='R7'?0.3:(hot?0.62:0.5); lbl.push([id,x1+(x2-x1)*t,y1+(y2-y1)*t,hot]);
+  });
+  L.forEach((s,i)=>{el('rect',{x:0,y:ly(i),width:LW,height:LH,fill:i===1?'#ff5a1f':'#f4f3ef',stroke:'#131313','stroke-width':2});
+    const t=el('text',{x:18,y:ly(i)+31,'font-family':'IBM Plex Mono','font-size':22,'font-weight':500,fill:i===1?'#fff':'#131313'});t.textContent=s});
+  R.forEach((s,i)=>{el('rect',{x:RX,y:ry(i),width:RW,height:RH,fill:'#131313'});
+    const t=el('text',{x:RX+18,y:ry(i)+29,'font-family':'IBM Plex Mono','font-size':22,fill:'#f4f3ef'});t.textContent=s});
+  lbl.forEach(([id,x,y,hot])=>{el('rect',{x:x-30,y:y-15,width:60,height:30,fill:hot?'#ff5a1f':'#f4f3ef',stroke:hot?'none':'#131313','stroke-width':1.5});
+    const t=el('text',{x,y:y+7,'text-anchor':'middle','font-family':'IBM Plex Mono','font-size':18,'font-weight':600,fill:hot?'#fff':'#131313'});t.textContent=id});
+})();
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Navigasi: panah, spasi, Page Up/Down, roda mouse, swipe
+   =========================================== */
+class SlidePresentation{
+  constructor(){
+    this.slides=document.querySelectorAll('.slide');
+    this.stage=document.getElementById('deckStage');
+    this.bar=document.getElementById('progress');
+    this.current=0; this.wheelLock=false;
+    this.setupStageScale(); this.setupKeyboardNav(); this.setupTouchNav(); this.setupWheelNav();
+    const fromHash=parseInt(location.hash.slice(1))-1;
+    this.show(Number.isFinite(fromHash)?fromHash:0);
+  }
+  setupStageScale(){
+    const scale=()=>{const f=Math.min(innerWidth/1920,innerHeight/1080);
+      this.stage.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`};
+    scale(); addEventListener('resize',scale);
+  }
+  setupKeyboardNav(){
+    document.addEventListener('keydown',e=>{
+      if(e.target.isContentEditable) return;
+      if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();this.show(this.current+1)}
+      if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.show(this.current-1)}
+      if(e.key==='Home') this.show(0);
+      if(e.key==='End') this.show(this.slides.length-1);
+    });
+  }
+  setupTouchNav(){
+    let x0=null;
+    addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+    addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;
+      if(Math.abs(dx)>50) this.show(this.current+(dx<0?1:-1)); x0=null});
+  }
+  setupWheelNav(){
+    addEventListener('wheel',e=>{if(this.wheelLock||Math.abs(e.deltaY)<20)return;
+      this.wheelLock=true; this.show(this.current+(e.deltaY>0?1:-1)); setTimeout(()=>this.wheelLock=false,700)},{passive:true});
+  }
+  show(i){
+    this.current=Math.max(0,Math.min(i,this.slides.length-1));
+    this.slides.forEach((s,k)=>{s.classList.toggle('active',k===this.current);s.classList.remove('visible')});
+    const cur=this.slides[this.current];
+    requestAnimationFrame(()=>requestAnimationFrame(()=>cur.classList.add('visible')));
+    this.bar.style.width=((this.current+1)/this.slides.length*100)+'%';
+    history.replaceState(null,'','#'+(this.current+1));
+  }
+}
+window.presentation=new SlidePresentation();
+window.presentation.goToSlide=i=>window.presentation.show(i);
+
+/* ===========================================
+   MODE EDIT: tekan E atau hover pojok kiri atas.
+   Ctrl+S menyimpan salinan HTML hasil edit.
+   =========================================== */
+const editor={
+  isActive:false,
+  toggleEditMode(){
+    this.isActive=!this.isActive;
+    document.querySelectorAll('.slide h1,.slide h2,.slide h3,.slide p,.slide td,.slide .note,.slide .cap,.slide .team').forEach(el=>el.contentEditable=this.isActive);
+    document.getElementById('editToggle').classList.toggle('active',this.isActive);
+  },
+  save(){
+    const clone=document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
+    clone.querySelectorAll('.chrome').forEach(el=>el.remove());
+    clone.querySelector('#ruleGraph').innerHTML='';
+    const blob=new Blob(['<!DOCTYPE html>\n'+clone.outerHTML],{type:'text/html'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='presentasi-kbrs.html';a.click();
+  }
+};
+const hotzone=document.getElementById('editHotzone'), editToggle=document.getElementById('editToggle');
+let hideTimeout=null;
+editToggle.addEventListener('click',()=>editor.toggleEditMode());
+hotzone.addEventListener('click',()=>editor.toggleEditMode());
+hotzone.addEventListener('mouseenter',()=>{clearTimeout(hideTimeout);editToggle.classList.add('show')});
+hotzone.addEventListener('mouseleave',()=>{hideTimeout=setTimeout(()=>{if(!editor.isActive)editToggle.classList.remove('show')},400)});
+editToggle.addEventListener('mouseenter',()=>clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave',()=>{hideTimeout=setTimeout(()=>{if(!editor.isActive)editToggle.classList.remove('show')},400)});
+document.addEventListener('keydown',e=>{
+  if((e.key==='e'||e.key==='E')&&!e.target.isContentEditable) editor.toggleEditMode();
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();editor.save()}
+});
+</script>
+</body>
+</html>
